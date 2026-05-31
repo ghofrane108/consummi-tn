@@ -1,0 +1,11 @@
+boycott-checker-v/target/
+boycott-checker-v/.idea/
+boycott-checker-v/*.iml
+
+frontEnd/node_modules/
+frontEnd/dist/
+frontEnd/.angular/
+
+*.class
+*.log
+.DS_Store

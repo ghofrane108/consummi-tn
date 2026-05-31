@@ -1,0 +1,181 @@
+<!-- Page Recherche Avancée -->
+<app-navbar></app-navbar>
+<app-toast></app-toast>
+
+<main class="recherche page-wrapper" id="main-content">
+  <div class="container">
+
+    <!-- En-tête page -->
+    <div class="recherche__header">
+      <div class="recherche__header-badge">Recherche avancée</div>
+      <h1 class="recherche__title">Explorez notre base</h1>
+      <p class="recherche__subtitle">
+        Filtrez les produits selon différents critères pour trouver des alternatives responsables.
+      </p>
+    </div>
+
+    <!-- Sélecteur de critères -->
+    <div class="recherche__criteres" role="group" aria-label="Critères de recherche">
+      @for (c of criteres; track c.valeur) {
+        <button
+          type="button"
+          class="recherche__critere-btn"
+          [class.recherche__critere-btn--actif]="critereSel() === c.valeur"
+          (click)="selectionnerCritere(c.valeur)"
+          [attr.aria-pressed]="critereSel() === c.valeur"
+          [attr.aria-label]="c.desc"
+        >
+          {{ c.label }}
+        </button>
+      }
+    </div>
+
+    <!-- Formulaire de recherche -->
+    <form
+      [formGroup]="form"
+      (ngSubmit)="rechercher()"
+      class="recherche__form"
+      novalidate
+      aria-label="Formulaire de recherche avancée"
+    >
+      <div class="recherche__input-row">
+        <div class="recherche__input-wrap">
+          <svg class="recherche__input-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"/>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+          <input
+            type="text"
+            class="input-field recherche__input"
+            formControlName="valeur"
+            [placeholder]="placeholder()"
+            aria-required="true"
+            [attr.aria-label]="'Rechercher par ' + critereSel()"
+          >
+        </div>
+        <button
+          type="submit"
+          class="btn-primary recherche__submit"
+          [disabled]="form.invalid || chargement()"
+          [attr.aria-busy]="chargement()"
+        >
+          @if (chargement()) {
+            <span class="loading-spinner" aria-hidden="true"></span>
+            Recherche…
+          } @else {
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"/>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            Rechercher
+          }
+        </button>
+      </div>
+    </form>
+
+    <!-- Filtres résultats -->
+    @if (rechercheEffectuee() && resultats().length > 0) {
+      <div class="recherche__filtres" role="group" aria-label="Filtrer les résultats">
+        <button
+          type="button"
+          class="recherche__filtre"
+          [class.recherche__filtre--actif]="filtreBoycottes() === 'tous'"
+          (click)="filtreBoycottes.set('tous')"
+          [attr.aria-pressed]="filtreBoycottes() === 'tous'"
+        >
+          Tous
+          <span class="recherche__filtre-count">{{ resultats().length }}</span>
+        </button>
+        <button
+          type="button"
+          class="recherche__filtre recherche__filtre--danger"
+          [class.recherche__filtre--actif]="filtreBoycottes() === 'boycotte'"
+          (click)="filtreBoycottes.set('boycotte')"
+          [attr.aria-pressed]="filtreBoycottes() === 'boycotte'"
+        >
+          <span class="recherche__filtre-dot recherche__filtre-dot--danger" aria-hidden="true"></span>
+          Boycottés
+          <span class="recherche__filtre-count">{{ nbBoycottes }}</span>
+        </button>
+        <button
+          type="button"
+          class="recherche__filtre recherche__filtre--safe"
+          [class.recherche__filtre--actif]="filtreBoycottes() === 'safe'"
+          (click)="filtreBoycottes.set('safe')"
+          [attr.aria-pressed]="filtreBoycottes() === 'safe'"
+        >
+          <span class="recherche__filtre-dot recherche__filtre-dot--safe" aria-hidden="true"></span>
+          Non boycottés
+          <span class="recherche__filtre-count">{{ nbSafe }}</span>
+        </button>
+      </div>
+    }
+
+    <!-- Skeleton chargement -->
+    @if (chargement()) {
+      <div class="recherche__skeleton-list">
+        @for (i of [1,2,3,4]; track i) {
+          <app-skeleton type="ligne" [lignes]="1"></app-skeleton>
+        }
+      </div>
+    }
+
+    <!-- Liste des résultats -->
+    @if (!chargement() && resultatsFiltres().length > 0) {
+      <div
+        class="recherche__list"
+        [@listeEntree]="resultatsFiltres().length"
+        role="list"
+        aria-label="Résultats de recherche"
+      >
+        @for (item of resultatsFiltres(); track item.id) {
+          <div class="recherche__item" [@itemEntree] role="listitem">
+            <div class="recherche__item-left">
+              <!-- Badge statut si disponible -->
+              @if (item.statutBoycotte !== undefined) {
+                <app-badge-statut [boycotte]="item.statutBoycotte" taille="sm"></app-badge-statut>
+              }
+              <div class="recherche__item-info">
+                <span class="recherche__item-nom">{{ item.nom }}</span>
+                @if (item.marque) {
+                  <span class="recherche__item-marque">{{ item.marque }}</span>
+                }
+              </div>
+            </div>
+            <div class="recherche__item-right">
+              @if (item.prix) {
+                <span class="recherche__item-prix">{{ item.prix | number:'1.2-2' }} DT</span>
+              }
+              @if (item.qualite) {
+                <span class="recherche__item-qualite">{{ item.qualite }}</span>
+              }
+              @if (item.local) {
+                <span class="recherche__item-local" aria-label="Produit local">
+                  <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/>
+                    <circle cx="12" cy="10" r="3"/>
+                  </svg>
+                  Local
+                </span>
+              }
+            </div>
+          </div>
+        }
+      </div>
+    }
+
+    <!-- Aucun résultat -->
+    @if (!chargement() && rechercheEffectuee() && resultatsFiltres().length === 0) {
+      <div class="recherche__vide" role="alert">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="8"/>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          <line x1="8" y1="11" x2="14" y2="11"/>
+        </svg>
+        <h3>Aucun résultat</h3>
+        <p>Modifiez vos critères ou essayez un autre terme.</p>
+      </div>
+    }
+
+  </div>
+</main>

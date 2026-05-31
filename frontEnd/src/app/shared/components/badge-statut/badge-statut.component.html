@@ -1,0 +1,49 @@
+<!-- Badge statut produit — impact visuel maximal -->
+<div
+  class="badge-statut"
+  [class]="classeStatut()"
+  [class.badge-statut--sm]="taille() === 'sm'"
+  [class.badge-statut--lg]="taille() === 'lg'"
+  [attr.aria-label]="ariaLabel()"
+  role="status"
+  [@apparition]
+>
+  <!-- Indicateur visuel (point pulsant) -->
+  <span class="badge-statut__dot" aria-hidden="true"></span>
+
+  <!-- Icône SVG selon statut -->
+  @if (boycotte()) {
+    <!-- Icône interdiction pour boycotté -->
+    <svg
+      class="badge-statut__icon"
+      width="14" height="14"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2.5"
+      stroke-linecap="round"
+      aria-hidden="true"
+    >
+      <circle cx="12" cy="12" r="10"/>
+      <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/>
+    </svg>
+  } @else {
+    <!-- Icône check pour non boycotté -->
+    <svg
+      class="badge-statut__icon"
+      width="14" height="14"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2.5"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <polyline points="20 6 9 17 4 12"/>
+    </svg>
+  }
+
+  <!-- Texte du badge -->
+  <span class="badge-statut__texte">{{ texte() }}</span>
+</div>

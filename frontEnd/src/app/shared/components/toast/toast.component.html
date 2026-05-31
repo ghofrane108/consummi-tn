@@ -1,0 +1,53 @@
+<!-- Container des toasts — coins bas-droite -->
+<div
+  class="toast-container"
+  role="region"
+  aria-label="Notifications"
+  aria-live="polite"
+>
+  @for (toast of service.toasts(); track toast.id) {
+    <div
+      class="toast"
+      [class]="'toast--' + toast.type"
+      [@toastAnim]
+      role="alert"
+      [attr.aria-label]="toast.message"
+    >
+      <!-- Icône type -->
+      <svg
+        class="toast__icon"
+        width="18" height="18"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+        [innerHTML]="icone(toast.type)"
+      ></svg>
+
+      <!-- Message -->
+      <span class="toast__message">{{ toast.message }}</span>
+
+      <!-- Bouton fermeture -->
+      <button
+        class="toast__close"
+        (click)="service.supprimer(toast.id)"
+        aria-label="Fermer la notification"
+        type="button"
+      >
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18"/>
+          <line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+
+      <!-- Barre de progression -->
+      <div
+        class="toast__progress"
+        [style.animation-duration]="(toast.duree ?? 4000) + 'ms'"
+      ></div>
+    </div>
+  }
+</div>

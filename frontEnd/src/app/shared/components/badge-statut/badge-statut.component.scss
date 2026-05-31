@@ -1,0 +1,104 @@
+// ── Badge Statut — Impact visuel maximal ─────────────────────
+.badge-statut {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-2) var(--sp-4);
+  border-radius: var(--radius-full);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--text-sm);
+  letter-spacing: 0.10em;
+  text-transform: uppercase;
+  border: 1.5px solid transparent;
+  position: relative;
+  overflow: hidden;
+
+  // Shimmer décoratif
+  &::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(255,255,255,0.12),
+      transparent
+    );
+    animation: shimmer 3s ease infinite;
+  }
+
+  // ── Tailles ──────────────────────────────────────────────
+  &--sm {
+    font-size: var(--text-xs);
+    padding: var(--sp-1) var(--sp-3);
+    gap: var(--sp-1);
+
+    .badge-statut__icon { width: 11px; height: 11px; }
+    .badge-statut__dot  { width: 6px; height: 6px; }
+  }
+
+  &--lg {
+    font-size: var(--text-lg);
+    padding: var(--sp-3) var(--sp-6);
+    gap: var(--sp-3);
+    border-radius: var(--radius-xl);
+
+    .badge-statut__icon { width: 20px; height: 20px; }
+    .badge-statut__dot  { width: 12px; height: 12px; }
+  }
+
+  // ── Variante BOYCOTTÉ (rouge alarme choquant) ─────────────
+  &--boycotte {
+    background: var(--danger-bg);
+    color: var(--danger-bright);
+    border-color: var(--danger-border);
+    box-shadow:
+      0 0 0 1px var(--danger-border),
+      var(--shadow-danger),
+      inset 0 1px 0 rgba(255,255,255,0.05);
+
+    .badge-statut__dot {
+      background: var(--danger);
+      box-shadow: 0 0 8px var(--danger);
+      animation: pulse-glow 1.2s ease-in-out infinite;
+    }
+  }
+
+  // ── Variante NON BOYCOTTÉ (vert signal rassurant) ─────────
+  &--safe {
+    background: var(--safe-bg);
+    color: var(--safe-bright);
+    border-color: var(--safe-border);
+    box-shadow:
+      0 0 0 1px var(--safe-border),
+      var(--shadow-safe),
+      inset 0 1px 0 rgba(255,255,255,0.05);
+
+    .badge-statut__dot {
+      background: var(--safe);
+      box-shadow: 0 0 8px var(--safe);
+    }
+  }
+}
+
+// Indicateur lumineux
+.badge-statut__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+// Icône
+.badge-statut__icon {
+  flex-shrink: 0;
+}
+
+// Texte
+.badge-statut__texte {
+  font-weight: 800;
+}

@@ -1,0 +1,166 @@
+<!-- Navbar principale — design Acid Noir -->
+<nav
+  class="navbar"
+  [class.navbar--avec-fond]="avecFond()"
+  role="navigation"
+  aria-label="Navigation principale"
+>
+  <div class="navbar__inner container">
+    <!-- Logo -->
+    <a routerLink="/accueil" class="navbar__logo" aria-label="Consommi.tn Accueil">
+      <!-- Icône SVG personnalisée -->
+      <div class="navbar__logo-icon" aria-hidden="true">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+          <circle cx="14" cy="14" r="11" stroke="var(--amber)" stroke-width="2"/>
+          <line x1="6" y1="6" x2="22" y2="22" stroke="var(--danger)" stroke-width="2.5" stroke-linecap="round"/>
+          <circle cx="14" cy="14" r="3" fill="var(--amber)"/>
+        </svg>
+      </div>
+      <span class="navbar__logo-text">Consommi <span class="navbar__logo-accent">.tn</span></span>
+    </a>
+
+    <!-- Navigation desktop -->
+    @if (auth.estAuthentifie()) {
+      <ul class="navbar__links" role="list">
+        <li>
+          <a
+            routerLink="/accueil"
+            routerLinkActive="navbar__link--actif"
+            class="navbar__link"
+            aria-label="Page d'accueil — Vérification produit"
+          >
+            <!-- Icône maison SVG -->
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>
+              <polyline points="9 22 9 12 15 12 15 22"/>
+            </svg>
+            Accueil
+          </a>
+        </li>
+        <li>
+          <a
+            routerLink="/recherche"
+            routerLinkActive="navbar__link--actif"
+            class="navbar__link"
+            aria-label="Recherche avancée de produits"
+          >
+            <!-- Icône loupe SVG -->
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"/>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            Recherche
+          </a>
+        </li>
+        @if (auth.estAdmin()) {
+          <li>
+            <a
+              routerLink="/admin"
+              routerLinkActive="navbar__link--actif"
+              class="navbar__link navbar__link--admin"
+              aria-label="Panneau d'administration"
+            >
+              <!-- Icône shield SVG -->
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              </svg>
+              Admin
+            </a>
+          </li>
+        }
+      </ul>
+    }
+
+    <!-- Actions droite -->
+    <div class="navbar__actions">
+      @if (auth.estAuthentifie()) {
+        <!-- Badge rôle -->
+        <span class="navbar__role-badge" [attr.aria-label]="'Rôle: ' + roleLabel()">
+          {{ roleLabel() }}
+        </span>
+
+        <!-- Bouton déconnexion -->
+        <button
+          class="navbar__logout"
+          (click)="deconnecter()"
+          aria-label="Se déconnecter"
+          type="button"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/>
+            <polyline points="16 17 21 12 16 7"/>
+            <line x1="21" y1="12" x2="9" y2="12"/>
+          </svg>
+          <span class="sr-only">Déconnexion</span>
+        </button>
+
+        <!-- Burger mobile -->
+        <button
+          class="navbar__burger"
+          (click)="toggleMenu()"
+          [attr.aria-expanded]="menuOuvert()"
+          aria-label="Menu de navigation"
+          type="button"
+        >
+          <span class="navbar__burger-bar" [class.navbar__burger-bar--ouvert]="menuOuvert()"></span>
+          <span class="navbar__burger-bar" [class.navbar__burger-bar--ouvert]="menuOuvert()"></span>
+          <span class="navbar__burger-bar" [class.navbar__burger-bar--ouvert]="menuOuvert()"></span>
+        </button>
+      } @else {
+        <a routerLink="/login" class="btn-primary navbar__cta">
+          Se connecter
+        </a>
+      }
+    </div>
+  </div>
+
+  <!-- Menu mobile dropdown -->
+  @if (auth.estAuthentifie()) {
+    <div
+      class="navbar__mobile-menu"
+      [@menuMobile]="menuOuvert() ? 'ouvert' : 'ferme'"
+      [attr.aria-hidden]="!menuOuvert()"
+    >
+      <ul class="navbar__mobile-links" role="list">
+        <li>
+          <a routerLink="/accueil" class="navbar__mobile-link" (click)="fermerMenu()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>
+            </svg>
+            Accueil
+          </a>
+        </li>
+        <li>
+          <a routerLink="/recherche" class="navbar__mobile-link" (click)="fermerMenu()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"/>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            Recherche avancée
+          </a>
+        </li>
+        @if (auth.estAdmin()) {
+          <li>
+            <a routerLink="/admin" class="navbar__mobile-link navbar__mobile-link--admin" (click)="fermerMenu()">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              </svg>
+              Administration
+            </a>
+          </li>
+        }
+        <li class="navbar__mobile-divider" role="separator" aria-hidden="true"></li>
+        <li>
+          <button class="navbar__mobile-link navbar__mobile-link--danger" (click)="deconnecter()" type="button">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/>
+              <polyline points="16 17 21 12 16 7"/>
+              <line x1="21" y1="12" x2="9" y2="12"/>
+            </svg>
+            Déconnexion
+          </button>
+        </li>
+      </ul>
+    </div>
+  }
+</nav>

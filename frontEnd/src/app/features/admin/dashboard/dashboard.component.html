@@ -1,0 +1,353 @@
+<!-- Dashboard Admin — Gestion produits -->
+<app-navbar></app-navbar>
+<app-toast></app-toast>
+
+<main class="dash page-wrapper" id="main-content">
+  <div class="container">
+
+    <!-- En-tête -->
+    <div class="dash__header">
+      <div class="dash__header-left">
+        <div class="dash__header-badge">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          </svg>
+          Zone Admin
+        </div>
+        <h1 class="dash__title">Tableau de bord</h1>
+        <p class="dash__subtitle">Gérez les produits, importez des données et contrôlez les statuts.</p>
+      </div>
+      <div class="dash__header-actions">
+        <button
+          type="button"
+          class="btn-secondary"
+          (click)="importerViaScraping()"
+          [disabled]="chargementImport()"
+          [attr.aria-busy]="chargementImport()"
+          aria-label="Importer des produits via scraping"
+        >
+          @if (chargementImport()) {
+            <span class="loading-spinner" aria-hidden="true"></span>
+            Import…
+          } @else {
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="8 17 12 21 16 17"/>
+              <line x1="12" y1="12" x2="12" y2="21"/>
+              <path d="M20.88 18.09A5 5 0 0018 9h-1.26A8 8 0 103 16.29"/>
+            </svg>
+            Importer
+          }
+        </button>
+        <button
+          type="button"
+          class="btn-primary"
+          (click)="ouvrirCreation()"
+          aria-label="Créer un nouveau produit"
+        >
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="12" y1="5" x2="12" y2="19"/>
+            <line x1="5" y1="12" x2="19" y2="12"/>
+          </svg>
+          Nouveau produit
+        </button>
+      </div>
+    </div>
+
+    <!-- KPI Cards -->
+    <div class="dash__kpis" role="region" aria-label="Statistiques">
+      <div class="dash__kpi">
+        <div class="dash__kpi-icon dash__kpi-icon--amber" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 7H4a2 2 0 00-2 2v6a2 2 0 002 2h16a2 2 0 002-2V9a2 2 0 00-2-2z"/>
+            <circle cx="12" cy="12" r="1"/>
+          </svg>
+        </div>
+        <div class="dash__kpi-body">
+          <span class="dash__kpi-value">{{ stats().total }}</span>
+          <span class="dash__kpi-label">Total produits</span>
+        </div>
+      </div>
+      <div class="dash__kpi">
+        <div class="dash__kpi-icon dash__kpi-icon--danger" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/>
+          </svg>
+        </div>
+        <div class="dash__kpi-body">
+          <span class="dash__kpi-value dash__kpi-value--danger">{{ stats().boycotte }}</span>
+          <span class="dash__kpi-label">Boycottés</span>
+        </div>
+      </div>
+      <div class="dash__kpi">
+        <div class="dash__kpi-icon dash__kpi-icon--safe" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"/>
+          </svg>
+        </div>
+        <div class="dash__kpi-body">
+          <span class="dash__kpi-value dash__kpi-value--safe">{{ stats().safe }}</span>
+          <span class="dash__kpi-label">Non boycottés</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Vue LISTE -->
+    @if (vue() === 'liste') {
+      <div class="dash__panel" [@panelAnim]>
+
+        <!-- Barre de filtre -->
+        <div class="dash__toolbar">
+          <div class="dash__search-wrap">
+            <svg class="dash__search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"/>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            <input
+              type="text"
+              class="input-field dash__search-input"
+              placeholder="Filtrer par nom, marque, code-barre…"
+              [value]="rechercheFiltreTexte()"
+              (input)="rechercheFiltreTexte.set($any($event.target).value)"
+              aria-label="Filtrer la liste des produits"
+            >
+          </div>
+          <span class="dash__count" aria-live="polite">
+            {{ produitsFiltres().length }} produit(s)
+          </span>
+        </div>
+
+        <!-- Table produits -->
+        @if (chargement()) {
+          <app-skeleton type="ligne" [lignes]="5"></app-skeleton>
+        } @else {
+          <div class="dash__table-wrap" role="region" aria-label="Liste des produits">
+            <table class="dash__table" aria-label="Produits">
+              <thead>
+                <tr>
+                  <th scope="col">Produit</th>
+                  <th scope="col" class="dash__th-hide-sm">Code-barre</th>
+                  <th scope="col" class="dash__th-hide-sm">Marque</th>
+                  <th scope="col">Statut</th>
+                  <th scope="col" class="dash__th-actions">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (p of produitsFiltres(); track p.id) {
+                  <tr [@rowAnim] class="dash__row">
+                    <td class="dash__td-nom">
+                      <span class="dash__nom">{{ p.nom }}</span>
+                    </td>
+                    <td class="dash__td-hide-sm">
+                      <code class="dash__code">{{ p.codeBarre || '—' }}</code>
+                    </td>
+                    <td class="dash__td-hide-sm">
+                      <span class="dash__marque">{{ p.marque || '—' }}</span>
+                    </td>
+                    <td>
+                      <app-badge-statut [boycotte]="p.statutBoycotte" taille="sm"></app-badge-statut>
+                    </td>
+                    <td>
+                      <div class="dash__actions">
+                        <button
+                          type="button"
+                          class="dash__action-btn dash__action-btn--edit"
+                          (click)="ouvrirEdition(p)"
+                          [attr.aria-label]="'Modifier ' + p.nom"
+                        >
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/>
+                            <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                          </svg>
+                        </button>
+                        <button
+                          type="button"
+                          class="dash__action-btn dash__action-btn--delete"
+                          (click)="demanderSuppression(p.id)"
+                          [attr.aria-label]="'Supprimer ' + p.nom"
+                        >
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <polyline points="3 6 5 6 21 6"/>
+                            <path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/>
+                            <path d="M10 11v6M14 11v6"/>
+                            <path d="M9 6V4a1 1 0 011-1h4a1 1 0 011 1v2"/>
+                          </svg>
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                }
+                @if (produitsFiltres().length === 0 && !chargement()) {
+                  <tr>
+                    <td colspan="5" class="dash__empty-row">
+                      <div class="dash__empty-cell">
+                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+                          <circle cx="11" cy="11" r="8"/>
+                          <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                        </svg>
+                        Aucun produit trouvé
+                      </div>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+
+      </div>
+    }
+
+    <!-- Vue CRÉER / MODIFIER -->
+    @if (vue() === 'creer' || vue() === 'modifier') {
+      <div class="dash__panel dash__form-panel" [@panelAnim]>
+
+        <!-- En-tête panneau -->
+        <div class="dash__form-header">
+          <button
+            type="button"
+            class="dash__back-btn"
+            (click)="retourListe()"
+            aria-label="Retour à la liste"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="19" y1="12" x2="5" y2="12"/>
+              <polyline points="12 19 5 12 12 5"/>
+            </svg>
+            Retour
+          </button>
+          <h2 class="dash__form-title">
+            {{ vue() === 'creer' ? 'Créer un produit' : 'Modifier le produit' }}
+          </h2>
+          @if (produitEnEdition()) {
+            <span class="dash__form-subtitle">ID #{{ produitEnEdition()!.id }}</span>
+          }
+        </div>
+
+        <!-- Formulaire -->
+        <form
+          [formGroup]="form"
+          (ngSubmit)="sauvegarder()"
+          class="dash__form"
+          novalidate
+          [attr.aria-label]="vue() === 'creer' ? 'Formulaire création produit' : 'Formulaire modification produit'"
+        >
+          <!-- Nom -->
+          <div class="dash__field">
+            <label for="f-nom" class="dash__label">Nom du produit</label>
+            <input
+              id="f-nom"
+              type="text"
+              class="input-field"
+              formControlName="nom"
+              placeholder="Ex: Coca-Cola Original"
+              aria-required="true"
+            >
+            @if (form.get('nom')?.errors && form.get('nom')?.touched) {
+              <span class="dash__field-erreur" role="alert">Le nom est obligatoire (min. 2 caractères)</span>
+            }
+          </div>
+
+          <!-- Code-barre -->
+          <div class="dash__field">
+            <label for="f-barre" class="dash__label">Code-barre</label>
+            <input
+              id="f-barre"
+              type="text"
+              class="input-field"
+              formControlName="codeBarre"
+              placeholder="Ex: 5000112637922"
+              aria-required="true"
+            >
+            @if (form.get('codeBarre')?.errors && form.get('codeBarre')?.touched) {
+              <span class="dash__field-erreur" role="alert">Le code-barre est obligatoire</span>
+            }
+          </div>
+
+          <!-- Statut boycotté -->
+          <div class="dash__field">
+            <span class="dash__label" id="label-boycotte">Statut boycott</span>
+            <label class="dash__toggle" aria-labelledby="label-boycotte">
+              <input
+                type="checkbox"
+                formControlName="statutBoycotte"
+                class="dash__toggle-input"
+                role="switch"
+                [attr.aria-checked]="form.value.statutBoycotte"
+              >
+              <span class="dash__toggle-track" aria-hidden="true">
+                <span class="dash__toggle-thumb"></span>
+              </span>
+              <span class="dash__toggle-label">
+                {{ form.value.statutBoycotte ? 'Produit BOYCOTTÉ' : 'Non boycotté' }}
+              </span>
+            </label>
+          </div>
+
+          <!-- Actions formulaire -->
+          <div class="dash__form-actions">
+            <button
+              type="button"
+              class="btn-secondary"
+              (click)="retourListe()"
+            >
+              Annuler
+            </button>
+            <button
+              type="submit"
+              class="btn-primary"
+              [disabled]="form.invalid"
+              [class.btn-danger]="form.value.statutBoycotte"
+            >
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/>
+                <polyline points="17 21 17 13 7 13 7 21"/>
+                <polyline points="7 3 7 8 15 8"/>
+              </svg>
+              {{ vue() === 'creer' ? 'Créer le produit' : 'Sauvegarder' }}
+            </button>
+          </div>
+        </form>
+      </div>
+    }
+
+  </div>
+</main>
+
+<!-- Modal confirmation suppression -->
+@if (idASupprimer()) {
+  <div
+    class="dash__modal-overlay"
+    (click)="annulerSuppression()"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modal-titre"
+    aria-describedby="modal-desc"
+  >
+    <div class="dash__modal" (click)="$event.stopPropagation()" [@panelAnim]>
+      <div class="dash__modal-icon" aria-hidden="true">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--danger)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
+          <line x1="12" y1="9" x2="12" y2="13"/>
+          <line x1="12" y1="17" x2="12.01" y2="17"/>
+        </svg>
+      </div>
+      <h3 id="modal-titre" class="dash__modal-titre">Confirmer la suppression</h3>
+      <p id="modal-desc" class="dash__modal-desc">
+        Cette action est irréversible. Le produit sera définitivement supprimé de la base.
+      </p>
+      <div class="dash__modal-actions">
+        <button type="button" class="btn-secondary" (click)="annulerSuppression()">
+          Annuler
+        </button>
+        <button type="button" class="btn-danger" (click)="confirmerSuppression()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="3 6 5 6 21 6"/>
+            <path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/>
+          </svg>
+          Supprimer définitivement
+        </button>
+      </div>
+    </div>
+  </div>
+}

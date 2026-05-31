@@ -1,0 +1,307 @@
+// ── Page Recherche Avancée ────────────────────────────────────
+.recherche {
+  min-height: 100vh;
+}
+
+// ── En-tête ───────────────────────────────────────────────────
+.recherche__header {
+  padding: var(--sp-12) 0 var(--sp-8);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.recherche__header-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-1) var(--sp-3);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-full);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--text-muted);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  width: fit-content;
+}
+
+.recherche__title {
+  font-size: clamp(1.8rem, 5vw, var(--text-4xl));
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.recherche__subtitle {
+  color: var(--text-secondary);
+  font-size: var(--text-base);
+  max-width: 500px;
+  line-height: 1.6;
+}
+
+// ── Sélecteur de critères ─────────────────────────────────────
+.recherche__criteres {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-6);
+}
+
+.recherche__critere-btn {
+  padding: var(--sp-2) var(--sp-5);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-full);
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  min-height: 44px;
+  letter-spacing: 0.02em;
+
+  &:hover {
+    border-color: var(--border-strong);
+    color: var(--text-primary);
+    background: var(--bg-hover);
+  }
+
+  &--actif {
+    background: var(--amber-glow) !important;
+    border-color: var(--amber-border) !important;
+    color: var(--amber) !important;
+    font-weight: 700;
+    box-shadow: 0 0 12px var(--amber-glow);
+  }
+}
+
+// ── Formulaire ────────────────────────────────────────────────
+.recherche__form {
+  margin-bottom: var(--sp-6);
+}
+
+.recherche__input-row {
+  display: flex;
+  gap: var(--sp-3);
+  flex-direction: column;
+
+  @media (min-width: 600px) {
+    flex-direction: row;
+    align-items: stretch;
+  }
+}
+
+.recherche__input-wrap {
+  position: relative;
+  flex: 1;
+}
+
+.recherche__input-icon {
+  position: absolute;
+  left: var(--sp-4);
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-muted);
+  pointer-events: none;
+  transition: color var(--transition-fast);
+}
+
+.recherche__input {
+  padding-left: var(--sp-10);
+
+  &:focus ~ .recherche__input-icon,
+  &:focus + .recherche__input-icon {
+    color: var(--amber);
+  }
+}
+
+// Fix icone dans le bon ordre DOM (icon avant input dans wrap)
+.recherche__input-wrap:focus-within .recherche__input-icon {
+  color: var(--amber);
+}
+
+.recherche__submit {
+  flex-shrink: 0;
+  justify-content: center;
+  min-width: 140px;
+}
+
+// ── Filtres ───────────────────────────────────────────────────
+.recherche__filtres {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-5);
+  padding: var(--sp-3);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+}
+
+.recherche__filtre {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-2) var(--sp-4);
+  border-radius: var(--radius-full);
+  border: 1px solid transparent;
+  background: var(--bg-elevated);
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  min-height: 36px;
+
+  &:hover { background: var(--bg-hover); color: var(--text-primary); }
+
+  &--actif {
+    background: var(--bg-hover) !important;
+    color: var(--text-primary) !important;
+    border-color: var(--border-default) !important;
+  }
+
+  &--danger.recherche__filtre--actif {
+    background: var(--danger-bg) !important;
+    border-color: var(--danger-border) !important;
+    color: var(--danger-bright) !important;
+  }
+
+  &--safe.recherche__filtre--actif {
+    background: var(--safe-bg) !important;
+    border-color: var(--safe-border) !important;
+    color: var(--safe-bright) !important;
+  }
+}
+
+.recherche__filtre-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+
+  &--danger { background: var(--danger); box-shadow: 0 0 6px var(--danger); }
+  &--safe   { background: var(--safe);   box-shadow: 0 0 6px var(--safe);   }
+}
+
+.recherche__filtre-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 18px;
+  padding: 0 5px;
+  background: var(--bg-void);
+  border-radius: var(--radius-full);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+// ── Skeleton list ─────────────────────────────────────────────
+.recherche__skeleton-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+// ── Liste résultats ───────────────────────────────────────────
+.recherche__list {
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+.recherche__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  padding: var(--sp-4) var(--sp-5);
+  border-bottom: 1px solid var(--border-subtle);
+  transition: background var(--transition-fast);
+
+  &:last-child { border-bottom: none; }
+
+  &:hover { background: var(--bg-elevated); }
+}
+
+.recherche__item-left {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  flex: 1;
+  min-width: 0;
+}
+
+.recherche__item-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.recherche__item-nom {
+  font-weight: 600;
+  color: var(--text-primary);
+  font-size: var(--text-sm);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.recherche__item-marque {
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+.recherche__item-right {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  flex-shrink: 0;
+}
+
+.recherche__item-prix {
+  font-family: var(--font-display);
+  font-weight: 700;
+  color: var(--amber);
+  font-size: var(--text-sm);
+}
+
+.recherche__item-qualite {
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+.recherche__item-local {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px var(--sp-2);
+  background: var(--safe-bg);
+  color: var(--safe);
+  border-radius: var(--radius-full);
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+// ── État vide ─────────────────────────────────────────────────
+.recherche__vide {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-4);
+  padding: var(--sp-16) var(--sp-4);
+  text-align: center;
+  color: var(--text-muted);
+
+  h3 { font-size: var(--text-xl); color: var(--text-secondary); }
+  p  { font-size: var(--text-sm); }
+}

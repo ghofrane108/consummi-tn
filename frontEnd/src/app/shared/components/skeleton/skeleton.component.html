@@ -1,0 +1,51 @@
+<!-- Skeleton loader adaptatif selon le type -->
+<div class="skeleton" [class]="'skeleton--' + type()" aria-busy="true" aria-label="Chargement en cours">
+
+  @switch (type()) {
+    @case ('produit') {
+      <!-- Skeleton carte produit complète -->
+      <div class="skeleton__produit">
+        <div class="skeleton__produit-header">
+          <div class="skel skel--badge"></div>
+          <div class="skel skel--titre"></div>
+          <div class="skel skel--sous-titre"></div>
+        </div>
+        <div class="skeleton__produit-body">
+          <div class="skel skel--ligne skel--w80"></div>
+          <div class="skel skel--ligne skel--w60"></div>
+          <div class="skel skel--ligne skel--w70"></div>
+        </div>
+        <div class="skeleton__produit-footer">
+          <div class="skel skel--alt"></div>
+          <div class="skel skel--alt"></div>
+        </div>
+      </div>
+    }
+    @case ('carte') {
+      <!-- Skeleton carte générique -->
+      <div class="skeleton__carte">
+        <div class="skel skel--titre skel--w50"></div>
+        <div class="skel skel--ligne skel--w80"></div>
+        <div class="skel skel--ligne skel--w60"></div>
+        <div class="skel skel--btn"></div>
+      </div>
+    }
+    @case ('ligne') {
+      <!-- Skeleton liste de lignes -->
+      @for (i of tabLignes; track i) {
+        <div class="skeleton__ligne">
+          <div class="skel skel--avatar"></div>
+          <div class="skeleton__ligne-content">
+            <div class="skel skel--ligne skel--w60"></div>
+            <div class="skel skel--ligne skel--w40"></div>
+          </div>
+        </div>
+      }
+    }
+    @case ('titre') {
+      <!-- Skeleton titre seul -->
+      <div class="skel skel--titre skel--w40"></div>
+    }
+  }
+
+</div>
